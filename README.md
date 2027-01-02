@@ -4,7 +4,8 @@
 
 GitHub Action: install the [tebako](https://github.com/tamatebako/tebako)
 CLI and the `tfs` filesystem tool in one step — version-pinnable,
-sha256-verified against the release's own `SHA256SUMS` — with the tebako
+sha256-verified against the release's own per-asset `.sha256` sidecars —
+with the tebako
 store cached across runs and optional payload installs.
 
 ```yaml
@@ -47,9 +48,12 @@ After the step, `tebako` and `tfs` are on `PATH` and so is the store's
    version pins the release verbatim.
 2. **Downloads and verifies.** Fetches `tebako`, `tebako-shim`, and
    `tfs` for the runner's platform from the release and sha256-verifies
-   them against the release's own `SHA256SUMS`. A mismatch fails closed
-   with a named `ChecksumMismatch` error; a release whose sums lack the
-   asset's row fails with `ChecksumPinMissing`. On POSIX the step also
+   them against the release's own anchors: the per-asset `<asset>.sha256`
+   sidecars (current releases), or the one `SHA256SUMS` file older
+   releases carried (the action probes the sidecars first and falls back
+   to `SHA256SUMS`). A mismatch fails closed with a named
+   `ChecksumMismatch` error; a release whose anchors lack the asset's
+   digest fails with `ChecksumPinMissing`. On POSIX the step also
    fetches the `libtfs_preload` shim library — `tfs exec`'s delivery —
    when the release carries it; releases up to v2.8.85 predate the
    asset, and there the step warns loudly and skips the library instead
